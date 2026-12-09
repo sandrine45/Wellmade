@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Focus Day</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Focus Day">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F08FB0">
+<style>
+:root{
+  --bg:#FFF3F6; --card:#FFFFFF; --ink:#43202F; --muted:#8C6574; --line:#F6D9E3;
+  --accent:#F08FB0; --accent-soft:#FDE1EA; --on-accent:#4A1630; --accent-ink:#A8305F; --danger:#B3402F;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#1D1017; --card:#2A1822; --ink:#FCE8EF; --muted:#C9A0B1; --line:#47283A;
+  --accent:#F29AB9; --accent-soft:#3F2231; --on-accent:#2A0E1B; --accent-ink:#F7A9C3; --danger:#F09A87;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.4}
+body{padding:env(safe-area-inset-top) 0 calc(96px + env(safe-area-inset-bottom))}
+main{max-width:560px;margin:0 auto;padding:0 16px 0 80px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent-ink);outline-offset:2px}
+
+.top{display:flex;align-items:center;justify-content:space-between;padding:18px 0 6px}
+.top h1{font-size:1.7rem;margin:0;letter-spacing:-.02em}
+.tools{display:flex;gap:8px}
+.icon-btn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px;font-size:.9rem}
+.nav{display:flex;align-items:center;gap:10px;color:var(--muted);margin:2px 0 14px}
+.nav button{border:0;background:var(--accent-soft);color:var(--accent-ink);width:34px;height:34px;border-radius:50%;font-size:1.1rem}
+.nav span{flex:1;text-align:center;font-weight:600;color:var(--ink)}
+
+.focus{background:var(--accent);color:var(--on-accent);border-radius:18px;padding:14px 16px;margin-bottom:14px}
+.focus b{display:block;font-size:1.05rem}
+.bar{height:6px;background:var(--accent-soft);border-radius:6px;overflow:hidden;margin:0 0 16px}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+
+.card{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);
+  border-left:6px solid var(--accent);border-radius:16px;padding:14px;margin-bottom:10px}
+.card.checkin{border-left-style:dashed;background:var(--accent-soft)}
+.card.done .title{text-decoration:line-through;color:var(--muted)}
+.card.done{opacity:.7}
+.chk{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--accent);background:transparent;color:transparent;font-size:1rem;line-height:1}
+.card.done .chk{background:var(--accent);color:var(--on-accent)}
+.body{flex:1;min-width:0}
+.time{font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.badge{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;background:var(--accent);color:var(--on-accent);font-size:.75rem}
+.card.done .badge{background:var(--accent-soft);color:var(--muted)}
+.title{font-size:1.1rem;font-weight:650;margin:2px 0 6px;overflow-wrap:anywhere}
+.subs{list-style:none;margin:0 0 8px;padding:0}
+.subs label{display:flex;gap:8px;align-items:center;padding:3px 0;font-size:.95rem}
+.subs input{width:18px;height:18px;accent-color:var(--accent)}
+.subs .sd{text-decoration:line-through;color:var(--muted)}
+.row{display:flex;gap:6px;align-items:center}
+.row input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:7px 10px;font:inherit;font-size:.9rem}
+.row button{border:0;background:var(--accent-soft);color:var(--accent-ink);border-radius:10px;padding:7px 12px;font-size:.9rem}
+.row .del{background:transparent;color:var(--danger)}
+.empty{text-align:center;color:var(--muted);padding:48px 12px}
+
+.fab{position:fixed;right:max(18px,calc(50% - 262px));bottom:calc(22px + env(safe-area-inset-bottom));
+  width:60px;height:60px;border-radius:50%;border:0;background:var(--accent);color:var(--on-accent);font-size:2rem;
+  box-shadow:0 6px 18px rgba(0,0,0,.25)}
+
+.rail{position:fixed;left:0;top:0;bottom:0;width:64px;z-index:5;display:flex;flex-direction:column;align-items:center;gap:10px;
+  padding:calc(24px + env(safe-area-inset-top)) 0 24px env(safe-area-inset-left);background:var(--card);border-right:1px solid var(--line)}
+.rail button{width:46px;height:46px;border:0;border-radius:14px;background:transparent;color:var(--muted);display:grid;place-items:center}
+.rail button.on{background:var(--accent);color:var(--on-accent)}
+.rail svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 10px}
+.tabs button{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:9px}
+.tabs button.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:650}
+.glabel{color:var(--muted);margin:0 0 10px;font-weight:600}
+.glist{list-style:none;margin:0 0 12px;padding:0}
+.glist li{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.glist label{display:flex;gap:10px;align-items:center;flex:1;min-width:0;overflow-wrap:anywhere}
+.glist input{width:20px;height:20px;accent-color:var(--accent-ink);flex:none}
+.glist .sd{text-decoration:line-through;color:var(--muted)}
+.glist .x{border:0;background:transparent;color:var(--danger);font-size:.85rem}
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.vgrid .empty{grid-column:1/-1}
+.vi{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--accent-soft)}
+.vi img{width:100%;height:100%;object-fit:cover;display:block}
+.vi button{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:1.1rem;line-height:1}
+.set{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.set .hint{margin:2px 0 0}
+dialog{border:0;border-radius:22px;padding:20px;width:min(92vw,440px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h2{margin:0 0 12px;font-size:1.2rem}
+.f{display:block;margin:10px 0 4px;font-size:.85rem;color:var(--muted)}
+.in{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 12px;font:inherit}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+.seg label{border:1px solid var(--line);border-radius:12px;padding:9px;text-align:center}
+.seg input{position:absolute;opacity:0}
+.seg label:has(input:checked){background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.seg label:has(input:focus-visible){outline:3px solid var(--accent-ink);outline-offset:2px}
+.sw{display:flex;gap:10px;align-items:center;margin:14px 0 4px}
+.sw input{width:22px;height:22px;accent-color:var(--accent)}
+.err{color:var(--danger);font-size:.88rem;min-height:1.2em;margin:8px 0 0}
+.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.btn{border:1px solid var(--line);background:transparent;border-radius:12px;padding:10px 16px}
+.btn.main{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:650}
+.apps{list-style:none;margin:8px 0;padding:0}
+.apps li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.apps button{border:0;background:var(--accent-soft);color:var(--accent-ink);border-radius:10px;padding:6px 10px}
+.apps .x{background:transparent;color:var(--danger)}
+.hint{font-size:.85rem;color:var(--muted);margin:4px 0 8px}
+#block{text-align:center}
+#block h2{font-size:1.4rem}
+</style>
+</head>
+<body>
+<nav class="rail" aria-label="Main">
+  <button data-v="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
+  <button data-v="vision" aria-label="Vision board"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg></button>
+  <button data-v="goals" aria-label="Goals"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg></button>
+  <button data-v="today" class="on" aria-label="Today's to-do list"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg></button>
+</nav>
+<main>
+<section id="v-today">
+  <div class="top">
+    <h1>Focus Day</h1>
+    <div class="tools">
+      <button class="icon-btn" id="appsBtn" aria-label="Manage blocked apps">Blocked apps</button>
+    </div>
+  </div>
+  <div class="nav">
+    <button id="prev" aria-label="Previous day">&lsaquo;</button>
+    <span id="date"></span>
+    <button id="next" aria-label="Next day">&rsaquo;</button>
+  </div>
+  <div id="focus"></div>
+  <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+  <div id="list"></div>
+</section>
+
+<section id="v-goals" hidden>
+  <div class="top"><h1>Goals</h1></div>
+  <div class="tabs" id="gTabs">
+    <button data-g="daily">Daily</button><button data-g="monthly">Monthly</button><button data-g="yearly">Yearly</button>
+  </div>
+  <p class="glabel" id="gLabel"></p>
+  <ul class="glist" id="gList"></ul>
+  <div class="row"><input id="gIn" maxlength="100" placeholder="Add a goal" aria-label="New goal"><button id="gAdd">Add</button></div>
+</section>
+
+<section id="v-vision" hidden>
+  <div class="top"><h1>Vision board</h1></div>
+  <p class="hint">Add pictures from your camera roll, your files or your camera.</p>
+  <button class="btn main" id="vBtn">Add pictures</button>
+  <input type="file" id="vFile" accept="image/*" multiple hidden>
+  <p class="err" id="vErr" role="alert"></p>
+  <div class="vgrid" id="vGrid"></div>
+</section>
+
+<section id="v-settings" hidden>
+  <div class="top"><h1>Settings</h1></div>
+  <div class="set"><div><b>Dark mode</b><p class="hint">Easier on the eyes at night.</p></div><button class="icon-btn" id="themeBtn" aria-label="Dark mode">Off</button></div>
+  <div class="set"><div><b>Blocked apps</b><p class="hint">Choose which apps your focus tasks block.</p></div><button class="icon-btn" id="appsBtn2">Manage</button></div>
+</section>
+</main>
+<button class="fab" id="addBtn" aria-label="Add to my day">+</button>
+
+<dialog id="addDlg">
+  <h2>Add to your day</h2>
+  <div class="seg">
+    <label><input type="radio" name="kind" value="task" checked>Task</label>
+    <label><input type="radio" name="kind" value="checkin">Check-in</label>
+  </div>
+  <label class="f" for="tTitle">What will you do?</label>
+  <input class="in" id="tTitle" maxlength="80" placeholder="Study chemistry">
+  <div class="two">
+    <div><label class="f" for="tStart">From</label><input class="in" id="tStart" type="time"></div>
+    <div><label class="f" for="tEnd">To</label><input class="in" id="tEnd" type="time"></div>
+  </div>
+  <div class="sw" id="blockRow"><input type="checkbox" id="tBlock"><label for="tBlock">Block my apps during this task</label></div>
+  <p class="err" id="err" role="alert"></p>
+  <div class="actions">
+    <button class="btn" id="cancelAdd">Cancel</button>
+    <button class="btn main" id="saveAdd">Add</button>
+  </div>
+</dialog>
+
+<dialog id="appsDlg">
+  <h2>Blocked apps</h2>
+  <p class="hint">Your list for tasks that have blocking on. Websites can't block apps on iPhone, so "Try opening" simulates what will happen.</p>
+  <ul class="apps" id="appList"></ul>
+  <div class="row"><input id="appIn" maxlength="30" placeholder="Add an app, e.g. Snapchat" aria-label="App name"><button id="appAdd">Add</button></div>
+  <div class="actions"><button class="btn main" id="closeApps">Done</button></div>
+</dialog>
+
+<dialog id="block">
+  <h2>Finish your task first</h2>
+  <p id="blockMsg"></p>
+  <div class="actions"><button class="btn main" id="closeBlock">Back to my task</button></div>
+</dialog>
+
+<script>
+const KEY = 'focus-day-v1';
+const $ = s => document.querySelector(s);
+let S = {};
+try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; }
+S.days = S.days || {};
+S.apps = S.apps || ['Instagram', 'TikTok', 'YouTube'];
+if (S.dark === undefined) S.dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+let cur = new Date();
+
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch (e) { return false; } };
+const pad = n => String(n).padStart(2, '0');
+const dkey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const uid = () => Math.random().toString(36).slice(2, 9);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const day = () => S.days[dkey(cur)] || (S.days[dkey(cur)] = []);
+const nowHM = () => { const n = new Date(); return pad(n.getHours()) + ':' + pad(n.getMinutes()); };
+
+function activeBlock() {
+  if (dkey(cur) !== dkey(new Date())) return null;
+  const n = nowHM();
+  return day().find(t => t.block && !t.done && t.start <= n && n < t.end) || null;
+}
+
+function render() {
+  document.documentElement.dataset.theme = S.dark ? 'dark' : 'light';
+  $('#themeBtn').textContent = S.dark ? 'On' : 'Off'; $('#themeBtn').setAttribute('aria-pressed', S.dark);
+  $('#date').textContent = cur.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+  const tasks = day().slice().sort((a, b) => a.start.localeCompare(b.start));
+  const real = tasks.filter(t => t.kind === 'task');
+  const done = real.filter(t => t.done).length;
+  $('#prog').style.width = real.length ? (done / real.length * 100) + '%' : '0';
+
+  const ab = activeBlock();
+  $('#focus').innerHTML = ab
+    ? '<div class="focus"><b>Focus time: ' + esc(ab.title) + '</b>Apps stay blocked until you check this task off.</div>' : '';
+
+  $('#list').innerHTML = tasks.length ? tasks.map(t => {
+    const subs = (t.subs || []).map((s, i) =>
+      '<li><label><input type="checkbox" data-a="sub" data-i="' + i + '"' + (s.d ? ' checked' : '') + '><span class="' + (s.d ? 'sd' : '') + '">' + esc(s.t) + '</span></label></li>').join('');
+    return '<div class="card ' + t.kind + (t.done ? ' done' : '') + '" data-id="' + t.id + '">' +
+      '<button class="chk" data-a="toggle" aria-label="Mark done">&#10003;</button>' +
+      '<div class="body"><div class="time">' + t.start + ' to ' + t.end +
+      (t.block ? '<span class="badge">Apps blocked</span>' : '') + '</div>' +
+      '<div class="title">' + esc(t.title) + '</div>' +
+      (t.kind === 'task' ? '<ul class="subs">' + subs + '</ul>' +
+        '<div class="row"><input data-in="sub" placeholder="Add a sub-task" aria-label="Sub-task"><button data-a="addsub">Add</button><button class="del" data-a="del">Delete</button></div>'
+        : '<div class="row"><button class="del" data-a="del">Delete</button></div>') +
+      '</div></div>';
+  }).join('') : '<div class="empty">Nothing planned yet. Tap + to add your first block.</div>';
+}
+
+$('#list').addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const card = b.closest('.card'); const t = day().find(x => x.id === card.dataset.id); if (!t) return;
+  const a = b.dataset.a;
+  if (a === 'toggle') t.done = !t.done;
+  else if (a === 'del') S.days[dkey(cur)] = day().filter(x => x.id !== t.id);
+  else if (a === 'addsub') {
+    const inp = card.querySelector('[data-in="sub"]'); const v = inp.value.trim();
+    if (!v) return; (t.subs = t.subs || []).push({ t: v, d: false });
+  }
+  save(); render();
+});
+$('#list').addEventListener('change', e => {
+  if (e.target.dataset.a !== 'sub') return;
+  const card = e.target.closest('.card'); const t = day().find(x => x.id === card.dataset.id);
+  t.subs[+e.target.dataset.i].d = e.target.checked; save(); render();
+});
+$('#list').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.dataset.in === 'sub') e.target.closest('.row').querySelector('[data-a="addsub"]').click();
+});
+
+$('#prev').onclick = () => { cur.setDate(cur.getDate() - 1); render(); };
+$('#next').onclick = () => { cur.setDate(cur.getDate() + 1); render(); };
+$('#themeBtn').onclick = () => { S.dark = !S.dark; save(); render(); };
+
+function kindNow() { return document.querySelector('input[name="kind"]:checked').value; }
+document.querySelectorAll('input[name="kind"]').forEach(r => r.onchange = () => {
+  $('#blockRow').style.display = kindNow() === 'task' ? 'flex' : 'none';
+  $('#tTitle').placeholder = kindNow() === 'task' ? 'Study chemistry' : 'Check notifications';
+});
+$('#addBtn').onclick = () => {
+  $('#tTitle').value = ''; $('#tBlock').checked = false; $('#err').textContent = '';
+  document.querySelector('input[name="kind"][value="task"]').checked = true;
+  $('#blockRow').style.display = 'flex';
+  const n = new Date(); const h = n.getHours();
+  $('#tStart').value = pad(h) + ':' + pad(n.getMinutes()); $('#tEnd').value = pad(Math.min(h + 1, 23)) + ':' + pad(n.getMinutes());
+  $('#addDlg').showModal(); $('#tTitle').focus();
+};
+$('#cancelAdd').onclick = () => $('#addDlg').close();
+$('#saveAdd').onclick = () => {
+  const kind = kindNow();
+  const title = $('#tTitle').value.trim() || (kind === 'checkin' ? 'Check notifications' : '');
+  const start = $('#tStart').value, end = $('#tEnd').value;
+  if (!title) { $('#err').textContent = 'Write what you will do.'; return; }
+  if (!start || !end) { $('#err').textContent = 'Pick a start and an end time.'; return; }
+  if (end <= start) { $('#err').textContent = 'The end time must be after the start time.'; return; }
+  day().push({ id: uid(), kind, title, start, end, block: kind === 'task' && $('#tBlock').checked, done: false, subs: [] });
+  save(); $('#addDlg').close(); render();
+};
+
+function renderApps() {
+  $('#appList').innerHTML = S.apps.length ? S.apps.map((a, i) =>
+    '<li><span>' + esc(a) + '</span><span><button data-try="' + i + '">Try opening</button> <button class="x" data-rm="' + i + '" aria-label="Remove ' + esc(a) + '">Remove</button></span></li>').join('')
+    : '<li>No apps yet.</li>';
+}
+$('#appsBtn').onclick = () => { renderApps(); $('#appsDlg').showModal(); };
+$('#closeApps').onclick = () => $('#appsDlg').close();
+$('#appAdd').onclick = () => {
+  const v = $('#appIn').value.trim(); if (!v) return;
+  S.apps.push(v); $('#appIn').value = ''; save(); renderApps();
+};
+$('#appList').addEventListener('click', e => {
+  if (e.target.dataset.rm !== undefined) { S.apps.splice(+e.target.dataset.rm, 1); save(); renderApps(); }
+  if (e.target.dataset.try !== undefined) {
+    const ab = activeBlock(); const name = S.apps[+e.target.dataset.try];
+    $('#blockMsg').textContent = ab
+      ? name + ' is blocked while you work on "' + ab.title + '". Check the task off when you are done to unlock it.'
+      : name + ' is not blocked right now. No unfinished task with blocking is running.';
+    $('#block h2').textContent = ab ? 'Finish your task first' : 'All clear';
+    $('#appsDlg').close(); $('#block').showModal();
+  }
+});
+$('#closeBlock').onclick = () => $('#block').close();
+
+S.goals = S.goals || {}; S.vision = S.vision || [];
+let gTab = 'daily';
+const gKey = () => { const n = dkey(new Date()); return gTab + ':' + (gTab === 'daily' ? n : gTab === 'monthly' ? n.slice(0, 7) : n.slice(0, 4)); };
+const gList = () => S.goals[gKey()] || (S.goals[gKey()] = []);
+
+function show(v) {
+  document.querySelectorAll('main > section').forEach(s => s.hidden = s.id !== 'v-' + v);
+  document.querySelectorAll('.rail button').forEach(b => {
+    const on = b.dataset.v === v; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
+  });
+  $('#addBtn').hidden = v !== 'today';
+  if (v === 'goals') renderGoals();
+  if (v === 'vision') renderVision();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('.rail button').forEach(b => b.onclick = () => show(b.dataset.v));
+$('#appsBtn2').onclick = () => $('#appsBtn').click();
+
+function renderGoals() {
+  const n = new Date();
+  $('#gLabel').textContent = gTab === 'daily' ? n.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })
+    : gTab === 'monthly' ? n.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) : String(n.getFullYear());
+  document.querySelectorAll('#gTabs button').forEach(b => { b.classList.toggle('on', b.dataset.g === gTab); b.setAttribute('aria-pressed', b.dataset.g === gTab); });
+  const l = gList();
+  $('#gList').innerHTML = l.length ? l.map(g =>
+    '<li data-id="' + g.id + '"><label><input type="checkbox" data-ga="tick"' + (g.d ? ' checked' : '') + '><span class="' + (g.d ? 'sd' : '') + '">' + esc(g.t) +
+    '</span></label><button class="x" data-ga="del" aria-label="Remove goal">Remove</button></li>').join('')
+    : '<li class="empty">No ' + gTab + ' goals yet. Add one below.</li>';
+}
+$('#gTabs').onclick = e => { const b = e.target.closest('[data-g]'); if (b) { gTab = b.dataset.g; renderGoals(); } };
+$('#gAdd').onclick = () => { const v = $('#gIn').value.trim(); if (!v) return; gList().push({ id: uid(), t: v, d: false }); $('#gIn').value = ''; save(); renderGoals(); };
+$('#gIn').onkeydown = e => { if (e.key === 'Enter') $('#gAdd').click(); };
+$('#gList').onclick = e => {
+  const b = e.target.closest('[data-ga]'); if (!b) return;
+  const l = gList(); const g = l.find(x => x.id === b.closest('li').dataset.id); if (!g) return;
+  if (b.dataset.ga === 'del') S.goals[gKey()] = l.filter(x => x !== g); else g.d = b.checked;
+  save(); renderGoals();
+};
+
+const shrink = f => new Promise((ok, no) => {
+  const u = URL.createObjectURL(f), im = new Image();
+  im.onload = () => {
+    const k = Math.min(1, 800 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+    c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', 0.7));
+  };
+  im.onerror = no; im.src = u;
+});
+function renderVision() {
+  $('#vGrid').innerHTML = S.vision.length ? S.vision.map(v =>
+    '<div class="vi" data-id="' + v.id + '"><img src="' + v.src + '" alt="Vision board picture"><button aria-label="Remove picture">&times;</button></div>').join('')
+    : '<div class="empty">Your vision board is empty. Add pictures of what you are working toward.</div>';
+}
+$('#vBtn').onclick = () => $('#vFile').click();
+$('#vFile').onchange = async e => {
+  $('#vErr').textContent = ''; let added = 0;
+  for (const f of e.target.files) { try { S.vision.push({ id: uid(), src: await shrink(f) }); added++; } catch (x) { $('#vErr').textContent = 'One picture could not be read. Try a JPG or PNG.'; } }
+  e.target.value = '';
+  if (!save()) { S.vision.splice(-added, added); $('#vErr').textContent = 'Not enough space on this device. Remove a picture and try again.'; }
+  renderVision();
+};
+$('#vGrid').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  S.vision = S.vision.filter(v => v.id !== b.closest('.vi').dataset.id); save(); renderVision();
+};
+
+setInterval(render, 60000);
+render();
+</script>
+</body>
+</html>
